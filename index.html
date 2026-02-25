@@ -14,6 +14,7 @@
 </head>
 
 <body>
+    <p class="ver">version 0.0.1</p>
     <div class="app-container">
         <!-- Sidebar Navigation -->
         <aside class="sidebar">
@@ -220,6 +221,15 @@
                         </div>
                     </div>
                 </div>
+
+                <!-- SECCIÓN DE MOCKUPS DE FACEBOOK ADS -->
+                <div style="margin-top: 3rem;">
+                    <h2 style="margin-bottom: 1.5rem;">Previsualización de Ganadores</h2>
+                    <div id="fb-ad-container" class="fb-ad-grid">
+                        <!-- Los anuncios se cargarán aquí dinámicamente -->
+                        <p style="color: var(--text-muted);">Sube un archivo Excel para ver los anuncios aquí.</p>
+                    </div>
+                </div>
             </div>
 
             <!-- TikTok Ads Section -->
@@ -300,7 +310,35 @@
             </div>
         </div>
     </div>
-    <p class="version: 0.0.1"></p>
+    <!-- Patch Notes Modal -->
+    <div class="modal-overlay" id="patch-notes-modal">
+        <div class="modal-content notes-card">
+            <button class="close-modal" id="close-patch-notes">&times;</button>
+            <div class="notes-header">
+                <h2>📋 Notas de Versión</h2>
+                <p style="color: var(--text-muted);">Historial de cambios y próximas mejoras.</p>
+            </div>
+            <div class="notes-body"
+                style="margin-top: 1.5rem; max-height: 400px; overflow-y: auto; padding-right: 10px;">
+                <div class="note-item" style="margin-bottom: 1.5rem; padding-bottom: 1rem;">
+                    <span class="note-date" style="font-size: 0.75rem; color: var(--primary-green); font-weight: 600;">
+                        25/02/2026</span>
+                    <div class="note-text" style="margin-top: 0.5rem; font-size: 0.95rem;">
+                        Esta herramienta todavía sigue en desarrollo tanto como el flujo de n8n y las tecnicas de
+                        scraping, por lo tanto si se presentan bugs es necesario hacermelo saber para corrección y
+                        optimización de dicho servicio, se debe tomar en cuenta que el flujo de n8n suele ser lento en
+                        cuanto al analisis de datos, por lo que se le sugiere al usuario tener paciencia mientras se
+                        optimiza el servicio. <strong style="color: rgb(158, 43, 43);">Esto es solo una página de
+                            demostración, todavía sigue en su fase
+                            de desarrollo.
+                        </strong>
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    </div>
+    </div>
     <script src="main.js"></script>
 </body>
 

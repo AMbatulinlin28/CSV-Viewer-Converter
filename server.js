@@ -5,9 +5,16 @@ const axios = require('axios');
 const path = require('path');
 const FormData = require('form-data');
 const fs = require('fs');
+const sqlite3 = require('sqlite3').verbose();
 
 const app = express();
 const port = process.env.PORT || 3000;
+
+// Inicialización de base de datos SQL "temporal"
+const db = new sqlite3.Database(path.join(__dirname, 'data.db'));
+db.serialize(() => {
+    db.run("CREATE TABLE IF NOT EXISTS ads (id INTEGER PRIMARY KEY AUTOINCREMENT, advertiser TEXT, description TEXT, longevity INTEGER, trust_score REAL, media_url TEXT, pfp_url TEXT, created_at DATETIME DEFAULT CURRENT_TIMESTAMP)");
+});
 
 const upload = multer({ dest: 'uploads/' });
 
@@ -64,6 +71,32 @@ app.get('/ping-n8n', async (req, res) => {
             res.json({ status: 'offline' });
         }
     }
+});
+
+app.use(express.json()); // Habilitar lectura de JSON
+
+// Committing analyzed intelligence to SQL
+app.post('/system/data/commit', (req, res) => {
+    const { ads } = req.body;
+    if (!ads || !Array.isArray(ads)) return res.status(400).send('Bad Request');
+
+    const stmt = db.prepare("INSERT INTO ads (advertiser, description, longevity, trust_score, media_url, pfp_url) VALUES (?, ?, ?, ?, ?, ?)");
+
+    db.serialize(() => {
+        ads.forEach(ad => {
+            stmt.run(
+                ad.row['Anunciante'] || 'Anon',
+                ad.row['Descripción'] || '',
+                ad.processed.longevity,
+                ad.processed.trustScore,
+                ad.row['Videos'] || 'N/A',
+                ad.row['pfp'] || 'N/A'
+            );
+        });
+        stmt.finalize();
+    });
+
+    res.json({ status: 'committed', count: ads.length });
 });
 
 app.post('/upload', upload.single('data'), async (req, res) => {

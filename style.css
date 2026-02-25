@@ -27,6 +27,30 @@ body {
     min-height: 100vh;
 }
 
+/* Versión Interactiva */
+.ver {
+    position: fixed;
+    bottom: 2rem;
+    right: 2rem;
+    font-size: 0.75rem;
+    color: var(--text-muted);
+    background: var(--bg-card);
+    padding: 0.4rem 0.8rem;
+    border-radius: 20px;
+    border: 1px solid var(--border-color);
+    cursor: pointer;
+    z-index: 1000;
+    transition: var(--transition-smooth);
+    backdrop-filter: blur(5px);
+}
+
+.ver:hover {
+    color: var(--primary-green);
+    border-color: var(--primary-green);
+    transform: translateY(-3px);
+    box-shadow: 0 5px 15px rgba(0, 223, 130, 0.1);
+}
+
 /* Scrollbar Styling */
 ::-webkit-scrollbar {
     width: 6px;
@@ -416,4 +440,85 @@ body {
 
 .stat-card:nth-child(3) {
     animation-delay: 0.3s;
+}
+
+/* --- FaceBook Mockups --- */
+.fb-ad-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 2rem;
+    margin-top: 2rem;
+}
+
+.fb-ad-card {
+    background: #ffffff;
+    border-radius: 8px;
+    color: #1c1e21;
+    overflow: hidden;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
+    font-family: Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+}
+
+.fb-ad-header {
+    padding: 12px;
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+.fb-ad-pfp {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+    background: #f0f2f5;
+}
+
+.fb-ad-name {
+    font-weight: 700;
+    color: #050505;
+}
+
+.fb-ad-sub {
+    font-size: 0.8rem;
+    color: #65676b;
+}
+
+.fb-ad-desc {
+    padding: 0 12px 12px 12px;
+    font-size: 0.93rem;
+    color: #050505;
+}
+
+.fb-ad-media {
+    width: 100%;
+    background: #000;
+}
+
+.fb-ad-media iframe,
+.fb-ad-media video,
+.fb-ad-media img {
+    width: 100%;
+    display: block;
+}
+
+.fb-ad-footer {
+    padding: 10px 12px;
+    background: #f0f2f5;
+    border-top: 1px solid #ddd;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+}
+
+.fb-ad-cta {
+    background: #e4e6eb;
+    padding: 8px 12px;
+    border-radius: 6px;
+    font-weight: 600;
+    font-size: 0.87rem;
+    color: #050505;
+    border: none;
 }

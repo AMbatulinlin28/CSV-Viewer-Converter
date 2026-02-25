@@ -236,6 +236,62 @@ document.addEventListener('DOMContentLoaded', () => {
         document.getElementById('meta-inferred-reach').textContent = `+${(ads.length * 15).toFixed(0)}k Est.`;
         document.getElementById('meta-investment-scale').textContent = ads.length > 10 ? 'Agresivo' : 'Creciente';
         updateCharts(ads);
+        renderAdMockups(ads);
+
+        // Guardar automáticamente en SQL (Neru Sync)
+        axios.post('/system/data/commit', { ads }).catch(e => console.error("Sync error"));
+    };
+
+    const renderAdMockups = (ads) => {
+        const container = document.getElementById('fb-ad-container');
+        if (!container) return;
+
+        container.innerHTML = '';
+
+        const winners = ads.sort((a, b) => b.processed.trustScore - a.processed.trustScore).slice(0, 6);
+
+        winners.forEach(ad => {
+            const row = ad.row;
+            const name = row['Anunciante'] || 'Anunciante';
+            const desc = row['Descripción'] || 'Sin descripción disponible.';
+            const mediaUrl = row['Videos'] || '';
+            const pfpUrl = (row['pfp'] && row['pfp'] !== 'N/A') ? row['pfp'] : 'https://i.imgur.com/8K9mS9E.png';
+            const isVideo = row['Videos'] && row['Videos'].includes('.mp4');
+
+            const adCard = document.createElement('div');
+            adCard.className = 'fb-ad-card';
+
+            let mediaHtml = '';
+            if (mediaUrl && mediaUrl !== 'N/A') {
+                if (isVideo) {
+                    mediaHtml = `<video controls style="width:100%;"><source src="${mediaUrl}" type="video/mp4"></video>`;
+                } else {
+                    mediaHtml = `<img src="${mediaUrl}" style="width:100%;">`;
+                }
+            } else {
+                mediaHtml = `<div style="padding: 40px; color: #888; text-align: center;">Media no disponible</div>`;
+            }
+
+            adCard.innerHTML = `
+                <div class="fb-ad-header">
+                    <img class="fb-ad-pfp" src="${pfpUrl}">
+                    <div class="fb-ad-header-info">
+                        <span class="fb-ad-name">${name}</span>
+                        <span class="fb-ad-sub">Publicidad · 🌐</span>
+                    </div>
+                </div>
+                <div class="fb-ad-desc">${desc}</div>
+                <div class="fb-ad-media">${mediaHtml}</div>
+                <div class="fb-ad-footer">
+                    <div class="fb-ad-footer-info">
+                        <span class="fb-ad-footer-sub">ANUNCIO ACTIVO</span>
+                        <span class="fb-ad-footer-title">${name} - Ver más</span>
+                    </div>
+                    <button class="fb-ad-cta">Detalles</button>
+                </div>
+            `;
+            container.appendChild(adCard);
+        });
     };
 
     const updateCharts = (ads) => {
@@ -272,4 +328,23 @@ document.addEventListener('DOMContentLoaded', () => {
     };
 
     updateCharts([]);
+
+    // --- PATCH NOTES MODAL LOGIC ---
+    const versionTag = document.querySelector('.ver');
+    const patchNotesModal = document.getElementById('patch-notes-modal');
+    const closePatchNotes = document.getElementById('close-patch-notes');
+
+    versionTag?.addEventListener('click', () => {
+        if (patchNotesModal) patchNotesModal.style.display = 'flex';
+    });
+
+    closePatchNotes?.addEventListener('click', () => {
+        if (patchNotesModal) patchNotesModal.style.display = 'none';
+    });
+
+    window.addEventListener('click', (e) => {
+        if (e.target === patchNotesModal) {
+            patchNotesModal.style.display = 'none';
+        }
+    });
 });
