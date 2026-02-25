@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Unified Ads Intelligence | CSV Order</title>
+    <meta name="description"
+        content="Dashboard unificado para el seguimiento de anuncios con limpieza de datos vía n8n.">
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.sheetjs.com/xlsx-latest/package/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/axios/dist/axios.min.js"></script>
+</head>
+
+<body>
+    <div class="app-container">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="logo-container">
+                <div class="logo-icon">
+                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+                        stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="12" y1="20" x2="12" y2="10"></line>
+                        <line x1="18" y1="20" x2="18" y2="4"></line>
+                        <line x1="6" y1="20" x2="6" y2="16"></line>
+                    </svg>
+                </div>
+                <span class="logo-text">Unified Ads</span>
+            </div>
+
+            <nav class="nav-menu">
+                <li class="nav-item">
+                    <a href="#" class="nav-link active" id="nav-dashboard">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <rect x="3" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="3" width="7" height="7"></rect>
+                            <rect x="14" y="14" width="7" height="7"></rect>
+                            <rect x="3" y="14" width="7" height="7"></rect>
+                        </svg>
+                        Dashboard
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-cleaner">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path
+                                d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83">
+                            </path>
+                        </svg>
+                        Limpiar Datos
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-meta">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"></path>
+                        </svg>
+                        Meta Ads
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-tiktok">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M9 12a4 4 0 1 0 4 4V4a5 5 0 0 0 5 5"></path>
+                        </svg>
+                        TikTok Ads
+                    </a>
+                </li>
+                <li class="nav-item">
+                    <a href="#" class="nav-link" id="nav-google">
+                        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <circle cx="12" cy="12" r="10"></circle>
+                            <path d="M12 8l4 4-4 4M8 12h7"></path>
+                        </svg>
+                        Google Ads
+                    </a>
+                </li>
+                <li class="nav-item" style="margin-top: auto; padding-top: 2rem;">
+                    <div id="connection-badge" class="badge badge-checking" style="margin-bottom: 1rem; width: 100%;">
+                        <span class="dot"></span>
+                        <span class="badge-text" style="font-size: 10px;">Verificando n8n...</span>
+                    </div>
+                </li>
+                <li class="nav-item">
+                    <button class="import-btn" id="open-import">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                            stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+                            <polyline points="17 8 12 3 7 8"></polyline>
+                            <line x1="12" y1="3" x2="12" y2="15"></line>
+                        </svg>
+                        Importar Excel
+                    </button>
+                </li>
+            </nav>
+        </aside>
+
+        <!-- Main Dashboard Content -->
+        <main class="main-content">
+            <header class="header">
+                <div class="welcome-text">
+                    <h1 id="view-title">Intelligence Resumen</h1>
+                    <p id="view-description">Análisis consolidado de patrones detectados en el scraping.</p>
+                </div>
+                <div class="date-display" id="current-date"></div>
+            </header>
+
+            <!-- Overview Section (Dashboard) -->
+            <div id="section-dashboard" class="dashboard-section">
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <span class="platform-badge meta-badge">Meta Ads</span>
+                        <div class="stat-label">Ad Trust Promedio</div>
+                        <div class="stat-value" id="dash-meta-spend">0/100</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="platform-badge tiktok-badge">TikTok Ads</span>
+                        <div class="stat-label">Saturación</div>
+                        <div class="stat-value" id="dash-tiktok-conv">N/A</div>
+                    </div>
+                    <div class="stat-card">
+                        <span class="platform-badge google-badge">Google Ads</span>
+                        <div class="stat-label">Cuota de Voz</div>
+                        <div class="stat-value" id="dash-google-ctr">0%</div>
+                    </div>
+                </section>
+
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <h2>Top Competidores (Longevidad)</h2>
+                    </div>
+                    <div class="chart-container">
+                        <canvas id="mainChart"></canvas>
+                    </div>
+                </div>
+            </div>
+
+            <!-- n8n Cleaner Section (Merged from CSV Order) -->
+            <div id="section-cleaner" class="dashboard-section" style="display: none;">
+                <div class="chart-card" style="max-width: 600px; margin: 0 auto;">
+                    <div class="chart-header" style="text-align: center;">
+                        <h2>Limpiar Basura de CSV</h2>
+                        <p style="color: var(--text-muted);">Envía tu archivo bruto a n8n para estructurarlo.</p>
+                    </div>
+
+                    <div id="drop-zone-n8n" class="upload-zone"
+                        style="cursor: pointer; border: 2px dashed var(--border-color); border-radius: 20px; padding: 3rem; text-align: center; margin: 2rem 0;">
+                        <span style="font-size: 3rem; display: block; margin-bottom: 1rem;">🧹</span>
+                        <p id="file-name-n8n"><strong>Haz clic</strong> o arrastra el CSV aquí</p>
+                        <input type="file" id="file-input-n8n" hidden accept=".csv">
+                    </div>
+
+                    <button id="convert-btn-n8n" class="import-btn"
+                        style="width: 100%; padding: 1rem; border-style: solid; display: none;">
+                        Enviar a n8n
+                    </button>
+
+                    <div id="n8n-status-area" style="margin-top: 1.5rem; text-align: center; display: none;">
+                        <div class="loader" id="n8n-loader" style="margin: 0 auto 10px;"></div>
+                        <p id="n8n-status-text" style="color: var(--primary-green);"></p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Meta Ads Section (Intelligence Model) -->
+            <div id="section-meta" class="dashboard-section" style="display: none;">
+                <section class="stats-grid">
+                    <div class="stat-card" title="Calculado por: Longevidad x Cantidad de Variantes">
+                        <div class="stat-label">Ad Trust Score (Score de Victoria)</div>
+                        <div class="stat-value" id="meta-trust-score">0.0</div>
+                        <div class="stat-trend">Potencial de Rentabilidad</div>
+                    </div>
+                    <div class="stat-card" title="Estimación basada en Alcance_Estimado / Tiempo">
+                        <div class="stat-label">Impacto Inferido (Vistas Est.)</div>
+                        <div class="stat-value" id="meta-inferred-reach">0</div>
+                        <div class="stat-trend">Cálculo por Modelo de Inferencia</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Escala de Inversión</div>
+                        <div class="stat-value" id="meta-investment-scale">Nivel --</div>
+                        <div class="stat-trend">Basado en variantes activas</div>
+                    </div>
+                </section>
+
+                <div class="content-grid">
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Análisis de Ganadores (Winners)</h2>
+                            <p style="font-size: 0.8rem; color: var(--text-muted);">Filtrado por: Longevidad > 21 días
+                            </p>
+                        </div>
+                        <div class="chart-container"><canvas id="metaChart"></canvas></div>
+                    </div>
+
+                    <div class="chart-card">
+                        <div class="chart-header">
+                            <h2>Modelo de Inferencia</h2>
+                        </div>
+                        <div class="inference-card-body" style="padding: 10px;">
+                            <p style="font-size: 0.9rem; margin-bottom: 1rem;">Dado que Meta restringe el alcance
+                                exacto, usamos un <strong>Modelo Proxy</strong>:</p>
+                            <ul style="font-size: 0.85rem; color: var(--text-muted); list-style: none;">
+                                <li style="margin-bottom: 8px;">🔹 <strong>Base:</strong> Alcance_Estimado (Celda)</li>
+                                <li style="margin-bottom: 8px;">🔹 <strong>Multiplicador:</strong> Tiempo en Circulación
+                                </li>
+                                <li style="margin-bottom: 8px;">🔹 <strong>Factor de Variantes:</strong> Cantidad de
+                                    Anuncios</li>
+                            </ul>
+                            <div
+                                style="margin-top: 1.5rem; padding: 10px; background: rgba(0,223,130,0.05); border-radius: 8px; border-left: 3px solid var(--primary-green);">
+                                <small>Este cruce nos permite estimar qué anuncios están recibiendo mayor flujo de
+                                    capital.</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- TikTok Ads Section -->
+            <div id="section-tiktok" class="dashboard-section" style="display: none;">
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Visualizaciones</div>
+                        <div class="stat-value" id="tiktok-views">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Engagement</div>
+                        <div class="stat-value" id="tiktok-engagement">0.0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Coste por Lead</div>
+                        <div class="stat-value" id="tiktok-cpa">$0.00</div>
+                    </div>
+                </section>
+                <div class="chart-card" style="margin-top: 2rem;">
+                    <div class="chart-header">
+                        <h2>Performance Video Ads - TikTok</h2>
+                    </div>
+                    <div class="chart-container"><canvas id="tiktokChart"></canvas></div>
+                </div>
+            </div>
+
+            <!-- Google Ads Section -->
+            <div id="section-google" class="dashboard-section" style="display: none;">
+                <section class="stats-grid">
+                    <div class="stat-card">
+                        <div class="stat-label">Clics en Búsqueda</div>
+                        <div class="stat-value" id="google-clicks">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Tasa de Conv.</div>
+                        <div class="stat-value" id="google-conv-rate">0.0%</div>
+                    </div>
+                    <div class="stat-card">
+                        <div class="stat-label">Quality Score</div>
+                        <div class="stat-value" id="google-qs">0/10</div>
+                    </div>
+                </section>
+                <div class="chart-card" style="margin-top: 2rem;">
+                    <div class="chart-header">
+                        <h2>Impresiones vs Clics - Google</h2>
+                    </div>
+                    <div class="chart-container"><canvas id="googleChart"></canvas></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <!-- Import Modal (View Results) -->
+    <div class="modal-overlay" id="import-modal">
+        <div class="modal-content">
+            <button class="close-modal" id="close-modal">&times;</button>
+            <h2>Importar Hoja de Excel</h2>
+            <p style="color: var(--text-muted); margin: 0.5rem 0 1.5rem 0;">Saca el reporte analizado de Google Drive y
+                súbelo aquí para visualizar los insights de competencia.</p>
+
+            <div class="upload-zone" id="drop-zone">
+                <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"
+                    stroke-linecap="round" stroke-linejoin="round"
+                    style="margin-bottom: 1rem; color: var(--primary-green);">
+                    <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                    <polyline points="14 2 14 8 20 8"></polyline>
+                    <line x1="16" y1="13" x2="8" y2="13"></line>
+                    <line x1="16" y1="17" x2="8" y2="17"></line>
+                    <polyline points="10 9 9 9 8 9"></polyline>
+                </svg>
+                <p>Suelta tu archivo **.xlsx** o **.xls** aquí</p>
+                <input type="file" id="file-input" hidden accept=".xlsx, .xls, .csv">
+            </div>
+
+            <div id="upload-status"
+                style="text-align: center; font-size: 0.9rem; margin-top: 1rem; color: var(--primary-green); display: none;">
+                Analizando patrones competitivos...
+            </div>
+        </div>
+    </div>
+    <p class="version: 0.0.1"></p>
+    <script src="main.js"></script>
+</body>
+
+</html>
